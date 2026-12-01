@@ -285,8 +285,8 @@ def put(item, value, subtable=None, toml="/settings.toml", comment=None) -> None
             data.append(f"[{subtable}]")
             data.append(_linemake(item, value, comment))
         else:  # Whatever start says
-            if start:
-                start += 1
+            if subtable is not None:
+                start += 1  # skip past the table header
             tr = _linefind(data, item, start)  # fetch item index
             if tr == -1:  # New key
                 data.insert(start, _linemake(item, value, comment))
