@@ -3,20 +3,21 @@ def _prepareline(line) -> str:
     Remove comments from a line buffer.
     Also removes misc chars.
     """
-    if (
-        (line.rfind("#") != -1)
-        and (
-            line.find("'") != -1
-            and line.find("'") != line.rfind("'")
-            and (line.find("'") > line.rfind("#") or line.rfind("'") < line.rfind("#"))
-        )
-        and (
-            line.find('"') != -1
-            and line.find('"') != line.rfind('"')
-            and (line.find('"') > line.rfind("#") or line.rfind('"') < line.rfind("#"))
-        )
-    ):  # Without the -1 check eats a char
-        line = line[: line.rfind("#")]
+    quote = None
+    escaped = False
+    for i, char in enumerate(line):
+        if escaped:
+            escaped = False
+        elif quote == '"' and char == "\\":
+            escaped = True
+        elif quote:
+            if char == quote:
+                quote = None
+        elif char in ("'", '"'):
+            quote = char
+        elif char == "#":
+            line = line[:i]
+            break
     while line.endswith(" ") or line.endswith("\n") or line.endswith("\r"):
         line = line[:-1]
     while line.startswith(" "):
